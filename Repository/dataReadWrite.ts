@@ -1,9 +1,42 @@
-import { Ticket, User } from "../types/types.js";
+import { Ticket, User, QueryOptions } from "../types/types.js";
 import { prisma } from "../lib/prisma.js";
-export async function listTickets() {
+import { title } from "node:process";
+export async function listTickets(options: QueryOptions) {
   try {
-    const res = await prisma.tickets.findMany();
-    return res;
+    const {
+      page,
+      pageSize,
+      assignee,
+      status,
+      priority,
+      search,
+      sortField,
+      sortDirection,
+    } = options;
+    const whereObj: Record<string, unknown> = {};
+    const orderObj: Record<string, "asc" | "desc"> = {};
+    const skipCount = page * pageSize;
+    if (priority) whereObj.priority = { equals: priority, mode: "insensitive" };
+
+    if (status) whereObj.status = { equals: status, mode: "insensitive" };
+
+    if (search) whereObj.title = { contains: search, mode: "insensitive" };
+
+    if (assignee !== -1) whereObj.assignee = assignee;
+    if (sortField && sortDirection) orderObj[sortField] = sortDirection;
+    const res = await prisma.tickets.findMany({
+      take: pageSize,
+      skip: skipCount,
+      where: whereObj,
+      orderBy: orderObj,
+    });
+    const totalCount = await prisma.tickets.count();
+    return {
+      data: res,
+      total: totalCount,
+      page,
+      pageSize,
+    };
   } catch (error: unknown) {
     throw error;
   }

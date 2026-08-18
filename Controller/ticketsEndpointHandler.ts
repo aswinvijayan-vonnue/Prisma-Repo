@@ -9,9 +9,24 @@ import {
 } from "../Services/ticketServices.js";
 import type { TicketInput } from "../types/types";
 import { ValidationError, NotFoundError } from "../Services/ticketServices.js";
+import { QueryOptions } from "../types/types.js";
 
 export async function getTicketDetails(req: Request, res: Response) {
-  const tickets = await getAllTicket();
+  const options = req.query;
+  const typeSafeOptions: QueryOptions = {
+    page: options.page ? parseInt(options.page as string) : 0,
+    pageSize: options.pageSize ? parseInt(options.pageSize as string) : 30,
+    status: options.status as string,
+    priority: options.priority as string,
+    search: options.search as string,
+    sortField: (options.sortField as string) ?? "id",
+    sortDirection:
+      options.sortDirection && options.sortDirection === "desc"
+        ? "desc"
+        : "asc",
+    assignee: options.assignee ? parseInt(options.assignee as string) : -1,
+  };
+  const tickets = await getAllTicket(typeSafeOptions);
   res.status(200).json(tickets);
 }
 

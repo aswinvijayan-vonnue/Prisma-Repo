@@ -1,4 +1,9 @@
-import type { TicketInput, Ticket, StatusType } from "../types/types.js";
+import type {
+  TicketInput,
+  Ticket,
+  StatusType,
+  QueryOptions,
+} from "../types/types.js";
 import {
   addTicket,
   listTickets,
@@ -36,9 +41,9 @@ export async function postTicket(tck: TicketInput) {
   }
 }
 
-export async function getAllTicket() {
+export async function getAllTicket(options: QueryOptions) {
   try {
-    const tickets = await listTickets();
+    const tickets = await listTickets(options);
     return tickets;
   } catch (err: unknown) {
     throw err;

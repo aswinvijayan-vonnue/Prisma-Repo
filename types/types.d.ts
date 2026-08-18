@@ -20,3 +20,14 @@ export interface User {
   name: string;
   email: string;
 }
+
+export interface QueryOptions {
+  page: number;
+  pageSize: number;
+  status: string;
+  priority: string;
+  assignee: number;
+  search: string;
+  sortField: string;
+  sortDirection: "asc" | "desc";
+}
