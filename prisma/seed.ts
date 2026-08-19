@@ -19,7 +19,7 @@ async function main() {
       {
         title: "Server not responding",
         description: "server not responding,loading infinitely",
-        priority: "High",
+        priority: "Low",
         status: "Pending",
       },
       {

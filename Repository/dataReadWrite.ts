@@ -1,6 +1,5 @@
 import { Ticket, User, QueryOptions } from "../types/types.js";
 import { prisma } from "../lib/prisma.js";
-import { title } from "node:process";
 export async function listTickets(options: QueryOptions) {
   try {
     const {
@@ -30,7 +29,7 @@ export async function listTickets(options: QueryOptions) {
       where: whereObj,
       orderBy: orderObj,
     });
-    const totalCount = await prisma.tickets.count();
+    const totalCount = await prisma.tickets.count({ where: whereObj });
     return {
       data: res,
       total: totalCount,
@@ -76,8 +75,6 @@ export async function updateAssignee(ticketId: number, assigneeId: number) {
     });
     return true;
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "P2003")
-      return false;
     throw error;
   }
 }

@@ -37,8 +37,9 @@ export async function enterTicket(req: Request, res: Response) {
     res.status(201).json({ success: "Created new ticket successfully" });
   } catch (err: unknown) {
     if (err instanceof ValidationError)
-      res.status(err.statusCode).json({ error: err.message });
-    if (err instanceof Error) res.status(400).json({ error: err.message });
+      return res.status(err.statusCode).json({ error: err.message });
+    if (err instanceof Error)
+      return res.status(400).json({ error: err.message });
     throw err;
   }
 }

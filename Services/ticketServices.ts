@@ -12,6 +12,7 @@ import {
   updateStatusById,
   updateAssignee,
 } from "../Repository/dataReadWrite.js";
+import { Prisma } from "../generated/prisma/client.js";
 export class ValidationError extends Error {
   statusCode: number;
   constructor(msg: string, statusCode: number) {
@@ -88,7 +89,15 @@ export async function assignTicket(id: number, assigneeId: number) {
     if (!res)
       throw new NotFoundError(`No record found for the provided ID:${id}`, 404);
   } catch (err) {
-    if ((err as any).code === "23503") throw Error("Invalid assignee id");
+    if (err instanceof Prisma.PrismaClientKnownRequestError) {
+      if (err.code === "P2025")
+        throw new NotFoundError("Record not found", 404);
+      else if (err.code === "P2003")
+        throw new NotFoundError(
+          "Invalid reference related record doesnot exist",
+          412,
+        );
+    }
     throw err;
   }
 }
@@ -103,7 +112,7 @@ export async function deleteTick(id: number) {
   }
 }
 
-function validateTicket(tck: unknown) {
+export function validateTicket(tck: unknown) {
   if (typeof tck !== "object" || !tck) return false;
   const obj = tck as Record<string, unknown>;
   return (
