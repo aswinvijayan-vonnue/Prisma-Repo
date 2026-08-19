@@ -6,7 +6,8 @@ export async function postUser(user: User) {
   try {
     const isValid = validateUser(user);
     if (!isValid) throw new ValidationError("Invalid ticket entry", 422);
-    await addUser(user);
+    const post = await addUser(user);
+    return post;
   } catch (err: unknown) {
     throw err;
   }

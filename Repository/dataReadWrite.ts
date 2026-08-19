@@ -115,7 +115,7 @@ export async function addUser(user: User) {
     const created_user = await prisma.users.create({
       data: { name: user.name, email: user.email },
     });
-    console.log(created_user);
+    return created_user;
   } catch (error: unknown) {
     throw error;
   }
