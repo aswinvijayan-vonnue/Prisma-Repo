@@ -1,6 +1,6 @@
 import app from "./app.js";
-
-const PORT = 8080;
+import { env } from "./config/env.js";
+const PORT = env.PORT;
 
 app.listen(PORT, () => {
   console.log(`Server listening on PORT:${PORT}`);

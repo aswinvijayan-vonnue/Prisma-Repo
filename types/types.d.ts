@@ -1,5 +1,6 @@
 export type StatusType = "Pending" | "Completed";
 export type priorityType = "Low" | "Medium" | "High";
+export type AuthUser = { id: number };
 export interface Ticket {
   id: number;
   title: string;
@@ -19,6 +20,7 @@ export interface TicketInput {
 export interface User {
   name: string;
   email: string;
+  passwordHash: string;
 }
 
 export interface QueryOptions {

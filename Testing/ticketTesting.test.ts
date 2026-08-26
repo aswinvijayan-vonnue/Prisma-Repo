@@ -122,10 +122,10 @@ describe("Testing validation validate function", () => {
       priority: "High",
       status: "Pending",
     };
-    expect(validateTicket(data)).toBeTruthy();
+    expect(validateTicket.parse(data)).toBeTruthy();
   });
   test("Testing validation in invalid case", async () => {
     const { validateTicket } = await import("../Services/ticketServices.js");
-    expect(validateTicket("hello")).toBeFalsy();
+    expect(validateTicket.parse("hello")).toBeFalsy();
   });
 });

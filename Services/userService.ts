@@ -1,8 +1,9 @@
 import { User } from "../types/types.js";
 import { addUser } from "../Repository/dataReadWrite.js";
-import { ValidationError } from "./ticketServices.js";
+import { ValidationError } from "../utils/errors.js";
+import { usersUncheckedCreateInput } from "../generated/prisma/models.js";
 
-export async function postUser(user: User) {
+export async function postUser(user: usersUncheckedCreateInput) {
   try {
     const isValid = validateUser(user);
     if (!isValid) throw new ValidationError("Invalid ticket entry", 422);

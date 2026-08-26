@@ -1,5 +1,10 @@
 import { Ticket, User, QueryOptions } from "../types/types.js";
 import { prisma } from "../lib/prisma.js";
+import { type STATUS } from "../generated/prisma/enums.js";
+import {
+  ticketsUncheckedCreateInput,
+  usersUncheckedCreateInput,
+} from "../generated/prisma/models.js";
 export async function listTickets(options: QueryOptions) {
   try {
     const {
@@ -51,7 +56,7 @@ export async function getTicketById(id: number) {
   }
 }
 
-export async function updateStatusById(id: number, status: string) {
+export async function updateStatusById(id: number, status: STATUS) {
   try {
     const statusUp = await prisma.tickets.update({
       where: { id: id },
@@ -79,7 +84,7 @@ export async function updateAssignee(ticketId: number, assigneeId: number) {
   }
 }
 
-export async function addTicket(ticket: Ticket) {
+export async function addTicket(ticket: ticketsUncheckedCreateInput) {
   try {
     const tick = await prisma.tickets.create({
       data: {
@@ -107,10 +112,14 @@ export async function deleteTicket(id: number) {
     throw error;
   }
 }
-export async function addUser(user: User) {
+export async function addUser(user: usersUncheckedCreateInput) {
   try {
     const created_user = await prisma.users.create({
-      data: { name: user.name, email: user.email },
+      data: {
+        name: user.name,
+        email: user.email,
+        passwordHash: user.passwordHash,
+      },
     });
     console.log(created_user);
   } catch (error: unknown) {

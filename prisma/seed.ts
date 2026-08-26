@@ -2,6 +2,7 @@ import "dotenv/config";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
+import { PRIORITY, STATUS } from "../generated/prisma/client";
 
 const connectionString = process.env.DATABASE_URL;
 const pool = new Pool({ connectionString });
@@ -10,8 +11,8 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   await prisma.users.createMany({
     data: [
-      { name: "amal", email: "amal@gmail.com" },
-      { name: "Priya", email: "priya@gmail.com" },
+      { name: "amal", passwordHash: "password123", email: "amal@gmail.com" },
+      { name: "Priya", passwordHash: "password123", email: "priya@gmail.com" },
     ],
   });
   await prisma.tickets.createMany({
@@ -19,20 +20,20 @@ async function main() {
       {
         title: "Server not responding",
         description: "server not responding,loading infinitely",
-        priority: "Low",
-        status: "Pending",
+        priority: PRIORITY.LOW,
+        status: STATUS.PENDING,
       },
       {
         title: "System failure ",
         description: "Continously system fails  ",
-        priority: "High",
-        status: "Pending",
+        priority: PRIORITY.MEDIUM,
+        status: STATUS.PENDING,
       },
       {
         title: "Display issue ",
         description: "Continous blinking of display",
-        priority: "Medium",
-        status: "Completed",
+        priority: PRIORITY.HIGH,
+        status: STATUS.COMPLETED,
       },
     ],
   });

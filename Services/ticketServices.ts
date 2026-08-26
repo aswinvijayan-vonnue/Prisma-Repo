@@ -12,32 +12,20 @@ import {
   updateStatusById,
   updateAssignee,
 } from "../Repository/dataReadWrite.js";
-import { Prisma } from "../generated/prisma/client.js";
-export class ValidationError extends Error {
-  statusCode: number;
-  constructor(msg: string, statusCode: number) {
-    super(msg);
-    this.statusCode = statusCode;
+import { PRIORITY, Prisma, STATUS } from "../generated/prisma/client.js";
+import { ValidationError, NotFoundError } from "../utils/errors.js";
+import { ticketsUncheckedCreateInput } from "../generated/prisma/models.js";
+import { z } from "zod";
+import { ZodError } from "zod";
+import { title } from "node:process";
 
-    //to make instanceof check in catch block
-    // Object.setPrototypeOf(this, ValidationError.prototype);
-  }
-}
-export class NotFoundError extends Error {
-  statusCode: number;
-  constructor(msg: string, statusCode: number) {
-    super(msg);
-    this.statusCode = statusCode;
-  }
-}
-
-export async function postTicket(tck: TicketInput) {
+export async function postTicket(tck: ticketsUncheckedCreateInput) {
   try {
-    const isValid = validateTicket(tck);
-    if (!isValid) throw new ValidationError("Invalid ticket entry", 422);
-    const data: Ticket = { id: Date.now(), ...tck };
+    const data = validateTicket.parse(tck);
     await addTicket(data);
   } catch (err: unknown) {
+    if (err instanceof ZodError)
+      throw new ValidationError("Invalid ticket entry", 422);
     throw err;
   }
 }
@@ -62,7 +50,7 @@ export async function viewSpecificTicket(id: number) {
   }
 }
 
-export async function updateStatus(id: number, status: string) {
+export async function updateStatus(id: number, status: STATUS) {
   try {
     if (
       status.trim() === "" ||
@@ -73,9 +61,7 @@ export async function updateStatus(id: number, status: string) {
       )
     )
       throw new ValidationError("Invalid status value", 422);
-    const updatedStats =
-      status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
-    const res = await updateStatusById(id, updatedStats);
+    const res = await updateStatusById(id, status);
     if (!res)
       throw new NotFoundError(`No record found for the provided ID:${id}`, 404);
   } catch (err) {
@@ -112,17 +98,15 @@ export async function deleteTick(id: number) {
   }
 }
 
-export function validateTicket(tck: unknown) {
-  if (typeof tck !== "object" || !tck) return false;
-  const obj = tck as Record<string, unknown>;
-  return (
-    typeof obj.title === "string" &&
-    obj.title.trim().length > 0 &&
-    typeof obj.description === "string" &&
-    obj.description.trim().length > 0 &&
-    (obj.priority === "Low" ||
-      obj.priority === "Medium" ||
-      obj.priority === "High") &&
-    (obj.status === "Pending" || obj.status === "Completed")
-  );
-}
+export const validateTicket = z.object({
+  title: z.string().min(1),
+  description: z.string().min(1),
+  priority: z.preprocess(
+    (val) => (typeof val === "string" ? val.toUpperCase() : val),
+    z.nativeEnum(PRIORITY).optional(),
+  ),
+  status: z.preprocess(
+    (val) => (typeof val === "string" ? val.toUpperCase() : val),
+    z.nativeEnum(STATUS).optional(),
+  ),
+});
