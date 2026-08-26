@@ -8,7 +8,7 @@ import {
   deleteTick,
 } from "../Services/ticketServices.js";
 import type { TicketInput } from "../types/types";
-import { ValidationError, NotFoundError } from "../Services/ticketServices.js";
+import { ValidationError, NotFoundError } from "../utils/errors.js";
 import { QueryOptions } from "../types/types.js";
 
 export async function getTicketDetails(req: Request, res: Response) {
@@ -32,7 +32,7 @@ export async function getTicketDetails(req: Request, res: Response) {
 
 export async function enterTicket(req: Request, res: Response) {
   try {
-    const ticket: TicketInput = req.body;
+    const ticket = req.body;
     await postTicket(ticket);
     res.status(201).json({ success: "Created new ticket successfully" });
   } catch (err: unknown) {

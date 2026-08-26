@@ -45,4 +45,11 @@ export class AuthService {
       token: signToken({ user_id: user.user_id }),
     };
   }
+
+  async getCurrentUser(id: number) {
+    const user = await prisma.users.findUniqueOrThrow({
+      where: { user_id: id },
+    });
+    return toSafeUser(user as User);
+  }
 }

@@ -14,6 +14,6 @@ export function signToken(payload: { user_id: number }): string {
 export function verifyToken(token: string) {
   const decoded = jwt.verify(token, env.JWT_SECRET) as jwtPayload;
   return {
-    user_id: decoded.id,
+    userId: decoded.user_id,
   };
 }

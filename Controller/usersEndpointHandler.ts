@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { postUser } from "../Services/userService.js";
 import { User } from "../types/types.js";
-import { ValidationError } from "../Services/ticketServices.js";
+import { ValidationError } from "../utils/errors.js";
 
 export async function enterUser(req: Request, res: Response) {
   try {
