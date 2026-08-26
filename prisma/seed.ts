@@ -13,6 +13,12 @@ async function main() {
     data: [
       { name: "amal", passwordHash: "password123", email: "amal@gmail.com" },
       { name: "Priya", passwordHash: "password123", email: "priya@gmail.com" },
+      {
+        email: "selna234@gmail.com",
+        passwordHash:
+          "$2b$10$eh/Ce1MA7eJtghiwhsqlyut8e6giDSymRhz61WEl3F.n/QVivcjWm",
+        name: "Selna",
+      },
     ],
   });
   await prisma.tickets.createMany({

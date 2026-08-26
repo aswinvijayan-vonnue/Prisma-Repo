@@ -1,10 +1,13 @@
 import { Ticket, User, QueryOptions } from "../types/types.js";
 import { prisma } from "../lib/prisma.js";
-import { type STATUS } from "../generated/prisma/enums.js";
+import { PRIORITY, STATUS } from "../generated/prisma/enums.js";
+import { z } from "zod";
+import { ZodError } from "zod";
 import {
   ticketsUncheckedCreateInput,
   usersUncheckedCreateInput,
 } from "../generated/prisma/models.js";
+import { ValidationError } from "../utils/errors.js";
 export async function listTickets(options: QueryOptions) {
   try {
     const {
@@ -20,9 +23,17 @@ export async function listTickets(options: QueryOptions) {
     const whereObj: Record<string, unknown> = {};
     const orderObj: Record<string, "asc" | "desc"> = {};
     const skipCount = page * pageSize;
-    if (priority) whereObj.priority = { equals: priority, mode: "insensitive" };
+    if (priority) {
+      const res = validPrioritySchema.safeParse(priority);
+      if (res.success) whereObj.priority = { equals: priority };
+      else throw new ZodError(res.error.issues);
+    }
 
-    if (status) whereObj.status = { equals: status, mode: "insensitive" };
+    if (status) {
+      const res = validStatusSchema.safeParse(status);
+      if (res.success) whereObj.status = { equals: status };
+      else throw new ZodError(res.error.issues);
+    }
 
     if (search) whereObj.title = { contains: search, mode: "insensitive" };
 
@@ -42,6 +53,9 @@ export async function listTickets(options: QueryOptions) {
       pageSize,
     };
   } catch (error: unknown) {
+    if (error instanceof ZodError) {
+      throw new ValidationError("Invalid status or priority value", 400);
+    }
     throw error;
   }
 }
@@ -112,3 +126,7 @@ export async function deleteTicket(id: number) {
     throw error;
   }
 }
+
+const validStatusSchema = z.nativeEnum(STATUS);
+
+const validPrioritySchema = z.nativeEnum(PRIORITY);
