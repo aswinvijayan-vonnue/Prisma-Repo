@@ -1,0 +1,58 @@
+import "dotenv/config";
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client";
+import { PRIORITY, STATUS } from "../generated/prisma/client";
+
+const connectionString = process.env.DATABASE_URL;
+const pool = new Pool({ connectionString });
+const adapter = new PrismaPg(pool);
+const prisma = new PrismaClient({ adapter });
+async function main() {
+  await prisma.users.createMany({
+    data: [
+      { name: "amal", passwordHash: "password123", email: "amal@gmail.com" },
+      { name: "Priya", passwordHash: "password123", email: "priya@gmail.com" },
+      {
+        email: "selna234@gmail.com",
+        passwordHash:
+          "$2b$10$eh/Ce1MA7eJtghiwhsqlyut8e6giDSymRhz61WEl3F.n/QVivcjWm",
+        name: "Selna",
+      },
+    ],
+  });
+  await prisma.tickets.createMany({
+    data: [
+      {
+        title: "Server not responding",
+        description: "server not responding,loading infinitely",
+        priority: PRIORITY.LOW,
+        status: STATUS.PENDING,
+      },
+      {
+        title: "System failure ",
+        description: "Continously system fails  ",
+        priority: PRIORITY.MEDIUM,
+        status: STATUS.PENDING,
+      },
+      {
+        title: "Display issue ",
+        description: "Continous blinking of display",
+        priority: PRIORITY.HIGH,
+        status: STATUS.COMPLETED,
+      },
+    ],
+  });
+}
+
+main()
+  .then(async () => {
+    await prisma.$disconnect();
+    await pool.end();
+  })
+  .catch(async (e) => {
+    console.error(e);
+    await prisma.$disconnect();
+    await pool.end();
+    process.exit(1);
+  });
