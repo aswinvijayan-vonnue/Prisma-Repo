@@ -6,8 +6,9 @@ import {
   statusUpdateController,
   deleteTicketController,
 } from "../Controller/ticketsEndpointHandler.js";
-
+import { requireAuth } from "../Middlewares/auth.middlware.js";
 const router = express.Router();
+router.use(requireAuth);
 
 router.get("/", getTicketDetails);
 router.post("/", enterTicket);

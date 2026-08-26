@@ -112,17 +112,3 @@ export async function deleteTicket(id: number) {
     throw error;
   }
 }
-export async function addUser(user: usersUncheckedCreateInput) {
-  try {
-    const created_user = await prisma.users.create({
-      data: {
-        name: user.name,
-        email: user.email,
-        passwordHash: user.passwordHash,
-      },
-    });
-    console.log(created_user);
-  } catch (error: unknown) {
-    throw error;
-  }
-}
