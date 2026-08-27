@@ -21,6 +21,7 @@ export interface User {
   name: string;
   email: string;
   passwordHash: string;
+  role: "CUSTOMER" | "AGENT" | "ADMIN";
 }
 
 export interface QueryOptions {

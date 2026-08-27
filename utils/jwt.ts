@@ -15,5 +15,6 @@ export function verifyToken(token: string) {
   const decoded = jwt.verify(token, env.JWT_SECRET) as jwtPayload;
   return {
     userId: decoded.user_id,
+    role: decoded.role,
   };
 }

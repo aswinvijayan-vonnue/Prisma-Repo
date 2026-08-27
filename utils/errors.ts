@@ -1,33 +1,31 @@
-export class ValidationError extends Error {
-  statusCode: number;
-  constructor(msg: string, statusCode: number) {
+export class AppError extends Error {
+  readonly statusCode: number;
+  constructor(statusCode: number, msg: string) {
     super(msg);
     this.statusCode = statusCode;
-
+  }
+}
+export class ValidationError extends AppError {
+  constructor(msg: string, statusCode: number) {
+    super(statusCode, msg);
     //to make instanceof check in catch block
     // Object.setPrototypeOf(this, ValidationError.prototype);
   }
 }
-export class NotFoundError extends Error {
-  statusCode: number;
+export class NotFoundError extends AppError {
   constructor(msg: string, statusCode: number) {
-    super(msg);
-    this.statusCode = statusCode;
+    super(statusCode, msg);
   }
 }
 
-export class UnauthorizedError extends Error {
-  statusCode: number;
+export class UnauthorizedError extends AppError {
   constructor(message: string) {
-    super(message);
-    this.statusCode = 401;
+    super(401, message);
   }
 }
 
-export class ConflictError extends Error {
-  statusCode: number;
+export class ConflictError extends AppError {
   constructor(message: string) {
-    super(message);
-    this.statusCode = 409;
+    super(409, message);
   }
 }

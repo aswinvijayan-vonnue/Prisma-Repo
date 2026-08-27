@@ -10,13 +10,19 @@ import { requireAuth } from "../Middlewares/auth.middlware.js";
 const router = express.Router();
 router.use(requireAuth);
 
-router.get("/", getTicketDetails);
-router.post("/", enterTicket);
+router.get("/", (req, res, next) => getTicketDetails(req, res).catch(next));
+router.post("/", (req, res, next) => enterTicket(req, res).catch(next));
 
-router.get("/:ticketId", getSpecificTicketInformation);
+router.get("/:ticketId", (req, res, next) =>
+  getSpecificTicketInformation(req, res).catch(next),
+);
 
-router.patch("/:ticketId", statusUpdateController);
+router.patch("/:ticketId", (req, res, next) =>
+  statusUpdateController(req, res).catch(next),
+);
 
-router.delete("/:ticketId", deleteTicketController);
+router.delete("/:ticketId", (req, res, next) =>
+  deleteTicketController(req, res).catch(next),
+);
 
 export default router;

@@ -22,6 +22,7 @@ export class AuthService {
         email: input.email,
         name: input.name,
         passwordHash: passHash,
+        ...(input.role && { role: input.role }),
       },
     });
     return {

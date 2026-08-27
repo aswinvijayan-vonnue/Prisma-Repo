@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ROLE } from "../generated/prisma/enums";
 
 export const registrationSchema = z.object({
   email: z.email(),
@@ -14,6 +15,7 @@ export const registrationSchema = z.object({
       "Password must include atleast one special character",
     ),
   name: z.string().min(1),
+  role: z.nativeEnum(ROLE).optional(),
 });
 
 export const loginSchema = z.object({

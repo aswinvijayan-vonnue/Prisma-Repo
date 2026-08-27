@@ -2,7 +2,7 @@ import "dotenv/config";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
-import { PRIORITY, STATUS } from "../generated/prisma/client";
+import { PRIORITY, STATUS, ROLE } from "../generated/prisma/client";
 
 const connectionString = process.env.DATABASE_URL;
 const pool = new Pool({ connectionString });
@@ -11,13 +11,24 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   await prisma.users.createMany({
     data: [
-      { name: "amal", passwordHash: "password123", email: "amal@gmail.com" },
-      { name: "Priya", passwordHash: "password123", email: "priya@gmail.com" },
+      {
+        name: "amal",
+        passwordHash: "password123",
+        email: "amal@gmail.com",
+        role: ROLE.CUSTOMER,
+      },
+      {
+        name: "Priya",
+        passwordHash: "password123",
+        email: "priya@gmail.com",
+        role: ROLE.AGENT,
+      },
       {
         email: "selna234@gmail.com",
         passwordHash:
           "$2b$10$eh/Ce1MA7eJtghiwhsqlyut8e6giDSymRhz61WEl3F.n/QVivcjWm",
         name: "Selna",
+        role: ROLE.ADMIN,
       },
     ],
   });

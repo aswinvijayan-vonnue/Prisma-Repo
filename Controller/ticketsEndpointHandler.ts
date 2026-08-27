@@ -36,10 +36,6 @@ export async function enterTicket(req: Request, res: Response) {
     await postTicket(ticket);
     res.status(201).json({ success: "Created new ticket successfully" });
   } catch (err: unknown) {
-    if (err instanceof ValidationError)
-      return res.status(err.statusCode).json({ error: err.message });
-    if (err instanceof Error)
-      return res.status(400).json({ error: err.message });
     throw err;
   }
 }
@@ -53,12 +49,6 @@ export async function getSpecificTicketInformation(
     const ticket = await viewSpecificTicket(ticketId);
     res.status(200).json(ticket);
   } catch (error: unknown) {
-    if (error instanceof NotFoundError) {
-      return res.status(error.statusCode).json({ error: error.message });
-    }
-    if (error instanceof Error) {
-      return res.status(400).json({ error: error.message });
-    }
     throw error;
   }
 }
@@ -73,10 +63,6 @@ export async function statusUpdateController(req: Request, res: Response) {
     else throw new Error("Request body cannot be empty");
     res.status(200).json({ success: "Updated successfully" });
   } catch (err: unknown) {
-    if (err instanceof ValidationError || err instanceof NotFoundError)
-      return res.status(err.statusCode).json({ error: err.message });
-    if (err instanceof Error)
-      return res.status(400).json({ error: err.message });
     throw err;
   }
 }
@@ -87,12 +73,6 @@ export async function deleteTicketController(req: Request, res: Response) {
     await deleteTick(id);
     res.status(202).json({ success: true, message: "deleted successfully" });
   } catch (err: unknown) {
-    if (err instanceof NotFoundError)
-      return res
-        .status(err.statusCode)
-        .json({ success: false, message: err.message });
-    if (err instanceof Error)
-      return res.status(400).json({ success: false, message: err.message });
     throw err;
   }
 }

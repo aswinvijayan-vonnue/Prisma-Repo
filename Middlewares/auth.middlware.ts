@@ -4,6 +4,7 @@ import { UnauthorizedError } from "../utils/errors.js";
 
 export type AuthUser = {
   userId: number;
+  role: "CUSTOMER" | "AGENT" | "ADMIN";
 };
 
 export type AuthenticatedRequest = Request & { user?: AuthUser };

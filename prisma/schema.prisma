@@ -25,6 +25,14 @@ enum STATUS {
   @@schema("support_ticket_system")
 }
 
+enum ROLE {
+  CUSTOMER
+  AGENT
+  ADMIN
+
+  @@schema("support_ticket_system")
+}
+
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model tickets {
   id          Int       @id @default(autoincrement())
@@ -43,6 +51,7 @@ model users {
   user_id Int       @id @default(autoincrement())
   name    String    @db.VarChar(50)
   email   String    @unique @db.VarChar(50)
+  role ROLE @default(CUSTOMER)
   passwordHash String
   tickets tickets[]
 
