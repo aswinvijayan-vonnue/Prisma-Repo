@@ -3,8 +3,13 @@ import { prisma } from "../lib/prisma.js";
 import { type User } from "../types/types.js";
 
 import { signToken } from "../utils/jwt.js";
-import { ConflictError, UnauthorizedError } from "../utils/errors.js";
+import {
+  ConflictError,
+  UnauthorizedError,
+  ValidationError,
+} from "../utils/errors.js";
 import type { RegistrationType, LoginType } from "./auth.schema.js";
+import { registrationSchema } from "./auth.schema.js";
 
 function toSafeUser(user: User) {
   const { passwordHash, ...safeUser } = user;
@@ -16,6 +21,8 @@ export class AuthService {
       where: { email: input.email },
     });
     if (existingUser) throw new ConflictError("Email already exists");
+    const isSafe = registrationSchema.safeParse(input);
+    if (!isSafe.success) throw new ValidationError(isSafe.error.message, 404);
     const passHash = await bcrypt.hash(input.password, 10);
     const user = await prisma.users.create({
       data: {

@@ -10,7 +10,6 @@ describe("Testing user database endpoint in different edge cases", () => {
     };
     const res = await request(app).post("/api/user/register").send(data);
     expect(res.status).toBe(201);
-    console.log("Happy utestingg..", res.body);
   });
   test("Testing by adding same user twice checking unique email constraint working or not", async () => {
     const data = {
@@ -19,7 +18,6 @@ describe("Testing user database endpoint in different edge cases", () => {
       email: "aromal@gmail.com",
     };
     const res = await request(app).post("/api/user/register").send(data);
-    console.log("utestinggg", res.body);
     expect(res.body.success).toBeFalsy;
   });
   test("Testing by passing invalid email-checking validation failed", async () => {

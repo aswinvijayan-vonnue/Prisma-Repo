@@ -66,9 +66,12 @@ export async function listTickets(user: AuthUser, options: QueryOptions) {
 
 export async function getTicketById(user: AuthUser, id: number) {
   try {
+    console.log("In get ticket by id", user);
+    console.log("in heree ticket id is", id);
     const res = await prisma.tickets.findUnique({ where: { id: id } });
     if (!res) return false;
-    if (res.assignee !== user.userId)
+    console.log("hereee", res);
+    if (res.raised_by !== user.userId)
       throw new ForbiddenError("Unauthorized access");
     return res;
   } catch (error) {
