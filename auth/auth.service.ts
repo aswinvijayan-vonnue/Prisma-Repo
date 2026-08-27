@@ -27,7 +27,7 @@ export class AuthService {
     });
     return {
       user: toSafeUser(user),
-      token: signToken({ user_id: user.user_id }),
+      token: signToken({ user_id: user.user_id, role: user.role }),
     };
   }
   async login(input: LoginType) {
@@ -43,7 +43,7 @@ export class AuthService {
       throw new UnauthorizedError("Invalid email or password");
     return {
       user: toSafeUser(user),
-      token: signToken({ user_id: user.user_id }),
+      token: signToken({ user_id: user.user_id, role: user.role }),
     };
   }
 

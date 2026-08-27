@@ -3,7 +3,10 @@ import { AuthUser } from "../types/types.js";
 import { env } from "../config/env.js";
 
 type jwtPayload = AuthUser & jwt.JwtPayload;
-export function signToken(payload: { user_id: number }): string {
+export function signToken(payload: {
+  user_id: number;
+  role: "ADMIN" | "AGENT" | "CUSTOMER";
+}): string {
   return jwt.sign(payload, env.JWT_SECRET as jwt.Secret, {
     expiresIn: env.JWT_EXPIRES_IN as unknown as NonNullable<
       jwt.SignOptions["expiresIn"]

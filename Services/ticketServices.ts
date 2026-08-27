@@ -17,12 +17,17 @@ import { ValidationError, NotFoundError } from "../utils/errors.js";
 import { ticketsUncheckedCreateInput } from "../generated/prisma/models.js";
 import { z } from "zod";
 import { ZodError } from "zod";
-import { title } from "node:process";
 
-export async function postTicket(tck: ticketsUncheckedCreateInput) {
+import type { AuthUser } from "../Middlewares/auth.middlware.js";
+
+export async function postTicket(
+  user: AuthUser,
+  tck: ticketsUncheckedCreateInput,
+) {
   try {
     const data = validateTicket.parse(tck);
-    await addTicket(data);
+    const input = { ...data, raised_by: user.userId };
+    await addTicket(user, input);
   } catch (err: unknown) {
     if (err instanceof ZodError)
       throw new ValidationError("Invalid ticket entry", 422);
@@ -30,18 +35,18 @@ export async function postTicket(tck: ticketsUncheckedCreateInput) {
   }
 }
 
-export async function getAllTicket(options: QueryOptions) {
+export async function getAllTicket(user: AuthUser, options: QueryOptions) {
   try {
-    const tickets = await listTickets(options);
+    const tickets = await listTickets(user, options);
     return tickets;
   } catch (err: unknown) {
     throw err;
   }
 }
 
-export async function viewSpecificTicket(id: number) {
+export async function viewSpecificTicket(user: AuthUser, id: number) {
   try {
-    const res = await getTicketById(id);
+    const res = await getTicketById(user, id);
     if (!res)
       throw new NotFoundError(`No record found for the provided ID:${id}`, 404);
     return res;
@@ -50,7 +55,7 @@ export async function viewSpecificTicket(id: number) {
   }
 }
 
-export async function updateStatus(id: number, status: STATUS) {
+export async function updateStatus(user: AuthUser, id: number, status: STATUS) {
   try {
     if (
       status.trim() === "" ||
@@ -61,7 +66,7 @@ export async function updateStatus(id: number, status: STATUS) {
       )
     )
       throw new ValidationError("Invalid status value", 422);
-    const res = await updateStatusById(id, status);
+    const res = await updateStatusById(user, id, status);
     if (!res)
       throw new NotFoundError(`No record found for the provided ID:${id}`, 404);
   } catch (err) {
@@ -69,9 +74,13 @@ export async function updateStatus(id: number, status: STATUS) {
   }
 }
 
-export async function assignTicket(id: number, assigneeId: number) {
+export async function assignTicket(
+  user: AuthUser,
+  id: number,
+  assigneeId: number,
+) {
   try {
-    const res = await updateAssignee(id, assigneeId);
+    const res = await updateAssignee(user, id, assigneeId);
     if (!res)
       throw new NotFoundError(`No record found for the provided ID:${id}`, 404);
   } catch (err) {
@@ -88,9 +97,9 @@ export async function assignTicket(id: number, assigneeId: number) {
   }
 }
 
-export async function deleteTick(id: number) {
+export async function deleteTick(user: AuthUser, id: number) {
   try {
-    const isOk = await deleteTicket(id);
+    const isOk = await deleteTicket(user, id);
     if (!isOk)
       throw new NotFoundError(`No record found for the provided ID:${id}`, 404);
   } catch (error) {

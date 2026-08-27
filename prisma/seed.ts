@@ -30,6 +30,20 @@ async function main() {
         name: "Selna",
         role: ROLE.ADMIN,
       },
+      {
+        email: "minu234@gmail.com",
+        passwordHash:
+          "$2b$10$GkKfu/nH7aEwscPPsIyT4uFIrUwxOl.uaTc0dz.Tkyl1YzkQ/F5my",
+        name: "Minnu",
+        role: ROLE.CUSTOMER,
+      },
+      {
+        email: "agent@gmail.com",
+        passwordHash:
+          "$2b$10$dN9XhUGlwEZ03RIjws1cTu.9XV1NVtW4TaIkEPmxOBKHkRL5Kg8FK",
+        name: "Agent",
+        role: ROLE.AGENT,
+      },
     ],
   });
   await prisma.tickets.createMany({
@@ -39,18 +53,21 @@ async function main() {
         description: "server not responding,loading infinitely",
         priority: PRIORITY.LOW,
         status: STATUS.PENDING,
+        raised_by: 2,
       },
       {
         title: "System failure ",
         description: "Continously system fails  ",
         priority: PRIORITY.MEDIUM,
         status: STATUS.PENDING,
+        raised_by: 4,
       },
       {
         title: "Display issue ",
         description: "Continous blinking of display",
         priority: PRIORITY.HIGH,
         status: STATUS.COMPLETED,
+        raised_by: 2,
       },
     ],
   });
