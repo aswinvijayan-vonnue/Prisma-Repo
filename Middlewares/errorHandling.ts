@@ -11,13 +11,25 @@ export function errorHandler(
   if (err instanceof ZodError)
     return res
       .status(400)
-      .json({ success: false, message: "Request validation failed" });
+      .json({
+        success: false,
+        message: "Request validation failed",
+        requestId: res.locals.requestId,
+      });
   else if (err instanceof AppError) {
     return res
       .status(err.statusCode)
-      .json({ success: false, message: err.message });
+      .json({
+        success: false,
+        message: err.message,
+        requestId: res.locals.requestId,
+      });
   }
   return res
     .status(500)
-    .json({ success: false, message: "Internal server error" });
+    .json({
+      success: false,
+      message: "Internal server error",
+      requestId: res.locals.requestId,
+    });
 }
