@@ -1,0 +1,22 @@
+openapi: 3.0.0
+info:
+  title: Scratch
+  version: 1.0.0
+paths:
+  /ticket{ticketId}:
+    patch:
+      summary: update status or assignee
+      tags: [Authentication]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          description: unique id of the ticket
+          schema:
+            type: string
+
+      responses:
+        200:
+          description: Retrieved Successfully

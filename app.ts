@@ -1,6 +1,8 @@
 import express from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import swaggerJsdoc from "swagger-jsdoc";
+import swaggerUi from "swagger-ui-express";
 import { randomUUID } from "crypto";
 import morgan from "morgan";
 import cors from "cors";
@@ -14,6 +16,26 @@ const authLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   message: "Too many attempts,try again later",
+});
+
+const swaggerSpec = swaggerJsdoc({
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "prisma-repo",
+      version: "1.0.0",
+    },
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+        },
+      },
+    },
+  },
+  apis: ["./auth/auth.router.ts", "./Routes/*.ts"],
 });
 const app = express();
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -39,6 +61,8 @@ app.use(
 app.get("/health", (req: Request, res: Response) => {
   res.status(200).json({ response: "OK" });
 });
+
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/api/user", authLimiter, authRouter);
 app.use("/ticket", ticketRouter);
 app.use(notFoundHandler);
